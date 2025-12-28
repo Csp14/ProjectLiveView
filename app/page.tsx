@@ -8,11 +8,12 @@ import RecommendationCard from './components/RecommendationCard';
 import RiskDashboard from './components/RiskDashboard';
 import PlayerInput from './components/nfl/PlayerInput';
 import ProjectionResults from './components/nfl/ProjectionResults';
+import ViralClipFinder from './components/ViralClipFinder';
 import { BetLeg, Recommendation } from './lib/types';
 import { PlayerInput as PlayerInputType, PlayerProjection } from './lib/nfl/types';
 import { analyzePlayerPerformance, validatePlayerInput } from './lib/nfl/player_analyzer';
 
-type AppMode = 'bankroll' | 'nfl';
+type AppMode = 'bankroll' | 'nfl' | 'clip-finder';
 
 export default function Home() {
   // App mode state
@@ -58,6 +59,7 @@ export default function Home() {
   // Auto-calculate on input change
   useEffect(() => {
     const calculateRecommendation = async () => {
+      if (appMode !== 'bankroll') return;
       if (bankroll <= 0) return;
 
       // Validate inputs
@@ -117,6 +119,7 @@ export default function Home() {
     const timeoutId = setTimeout(calculateRecommendation, 300);
     return () => clearTimeout(timeoutId);
   }, [
+    appMode,
     bankroll,
     riskTolerance,
     dailyCap,
@@ -186,7 +189,7 @@ export default function Home() {
 
         {/* Mode Selector */}
         <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-          <div className="flex gap-2">
+          <div className="flex flex-col md:flex-row gap-2">
             <button
               onClick={() => setAppMode('bankroll')}
               className={`flex-1 py-3 px-6 rounded-lg font-semibold transition-colors ${
@@ -207,11 +210,51 @@ export default function Home() {
             >
               🏈 NFL Player Analysis
             </button>
+            <button
+              onClick={() => setAppMode('clip-finder')}
+              className={`flex-1 py-3 px-6 rounded-lg font-semibold transition-colors ${
+                appMode === 'clip-finder'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+              }`}
+            >
+              🎬 Viral Clip Finder
+            </button>
           </div>
         </div>
 
         {/* Conditional Content Based on Mode */}
-        {appMode === 'bankroll' ? (
+        {appMode === 'clip-finder' ? (
+          <>
+            {/* Viral Clip Finder Mode */}
+            <ViralClipFinder />
+
+            {/* Clip Finder Info Section */}
+            <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-green-900 dark:text-green-100 mb-3">
+                About Viral Clip Finder
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4 text-sm text-green-800 dark:text-green-200">
+                <div>
+                  <h4 className="font-medium mb-1">Content Analysis</h4>
+                  <p>Analyzes YouTube transcripts to identify high-potential moments for short-form content creation.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Platform Optimization</h4>
+                  <p>Tailors scoring for TikTok, YouTube Shorts, or Instagram Reels based on each platform&apos;s characteristics.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Editing Assistance</h4>
+                  <p>Provides timestamps, captions, and scoring to streamline your editing workflow.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Fair Use Tool</h4>
+                  <p>This is an analysis tool for ethical transformation and commentary. Creators are responsible for respecting copyright.</p>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : appMode === 'bankroll' ? (
           <>
             {/* Risk Dashboard */}
             <RiskDashboard

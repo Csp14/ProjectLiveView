@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Bankroll & Parlay Optimizer",
-  description: "Professional risk management tool for sports betting with Kelly Criterion and EV calculations",
+  title: "Sports Analytics Suite | Bankroll Optimizer & NFL Player Analysis",
+  description: "Professional tools for sports betting optimization (Kelly Criterion, EV calculations) and NFL player performance analysis with outcome distributions",
 };
 
 export default function RootLayout({

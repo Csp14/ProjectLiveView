@@ -6,9 +6,18 @@ import BetInput from './components/BetInput';
 import ParlayBuilder from './components/ParlayBuilder';
 import RecommendationCard from './components/RecommendationCard';
 import RiskDashboard from './components/RiskDashboard';
+import PlayerInput from './components/nfl/PlayerInput';
+import ProjectionResults from './components/nfl/ProjectionResults';
 import { BetLeg, Recommendation } from './lib/types';
+import { PlayerInput as PlayerInputType, PlayerProjection } from './lib/nfl/types';
+import { analyzePlayerPerformance, validatePlayerInput } from './lib/nfl/player_analyzer';
+
+type AppMode = 'bankroll' | 'nfl';
 
 export default function Home() {
+  // App mode state
+  const [appMode, setAppMode] = useState<AppMode>('bankroll');
+
   // Bankroll state
   const [bankroll, setBankroll] = useState<number>(10000);
   const [riskTolerance, setRiskTolerance] = useState<'low' | 'medium' | 'high'>('medium');
@@ -17,6 +26,21 @@ export default function Home() {
 
   // Bet type
   const [betType, setBetType] = useState<'single' | 'parlay'>('single');
+
+  // NFL state
+  const [playerInput, setPlayerInput] = useState<PlayerInputType>({
+    name: '',
+    position: 'WR',
+    opponent: '',
+    gameContext: 'neutral',
+    projectedTeamPoints: 24,
+    snapPercentage: 75,
+    targetShareOrCarryShare: 25,
+    redZoneUsage: 50,
+    confidence: 0.75,
+  });
+  const [playerProjection, setPlayerProjection] = useState<PlayerProjection | null>(null);
+  const [nflLoading, setNflLoading] = useState<boolean>(false);
 
   // Single bet state
   const [probability, setProbability] = useState<number>(0.65);
@@ -105,6 +129,37 @@ export default function Home() {
     currentDailyExposure,
   ]);
 
+  // NFL player analysis effect
+  useEffect(() => {
+    const calculateProjection = () => {
+      // Only calculate if in NFL mode
+      if (appMode !== 'nfl') return;
+
+      // Validate inputs
+      const validation = validatePlayerInput(playerInput);
+      if (!validation.valid) {
+        setPlayerProjection(null);
+        return;
+      }
+
+      setNflLoading(true);
+
+      try {
+        const projection = analyzePlayerPerformance(playerInput);
+        setPlayerProjection(projection);
+      } catch (error) {
+        console.error('NFL projection error:', error);
+        setPlayerProjection(null);
+      } finally {
+        setNflLoading(false);
+      }
+    };
+
+    // Debounce the calculation
+    const timeoutId = setTimeout(calculateProjection, 300);
+    return () => clearTimeout(timeoutId);
+  }, [appMode, playerInput]);
+
   const handlePlaceBet = () => {
     if (recommendation && recommendation.action === 'BET') {
       const stakeAmount = recommendation.stakeSizes.standard;
@@ -122,37 +177,66 @@ export default function Home() {
         {/* Header */}
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold text-zinc-900 dark:text-zinc-50">
-            Bankroll & Parlay Optimizer
+            Sports Analytics Suite
           </h1>
           <p className="text-zinc-600 dark:text-zinc-400">
-            Professional risk management tool for sports betting
+            Professional tools for betting optimization and player analysis
           </p>
         </div>
 
-        {/* Risk Dashboard */}
-        <RiskDashboard
-          bankroll={bankroll}
-          dailyCap={dailyCap}
-          currentDailyExposure={currentDailyExposure}
-        />
+        {/* Mode Selector */}
+        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
+          <div className="flex gap-2">
+            <button
+              onClick={() => setAppMode('bankroll')}
+              className={`flex-1 py-3 px-6 rounded-lg font-semibold transition-colors ${
+                appMode === 'bankroll'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+              }`}
+            >
+              💰 Bankroll Optimizer
+            </button>
+            <button
+              onClick={() => setAppMode('nfl')}
+              className={`flex-1 py-3 px-6 rounded-lg font-semibold transition-colors ${
+                appMode === 'nfl'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700'
+              }`}
+            >
+              🏈 NFL Player Analysis
+            </button>
+          </div>
+        </div>
 
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-2 gap-6">
-          {/* Left Column - Inputs */}
-          <div className="space-y-6">
-            <BankrollInput
+        {/* Conditional Content Based on Mode */}
+        {appMode === 'bankroll' ? (
+          <>
+            {/* Risk Dashboard */}
+            <RiskDashboard
               bankroll={bankroll}
-              setBankroll={setBankroll}
-              riskTolerance={riskTolerance}
-              setRiskTolerance={setRiskTolerance}
               dailyCap={dailyCap}
-              setDailyCap={setDailyCap}
+              currentDailyExposure={currentDailyExposure}
             />
 
-            {/* Bet Type Selector */}
-            <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
-              <div className="flex gap-2">
-                <button
+            {/* Main Content Grid */}
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Left Column - Inputs */}
+              <div className="space-y-6">
+                <BankrollInput
+                  bankroll={bankroll}
+                  setBankroll={setBankroll}
+                  riskTolerance={riskTolerance}
+                  setRiskTolerance={setRiskTolerance}
+                  dailyCap={dailyCap}
+                  setDailyCap={setDailyCap}
+                />
+
+                {/* Bet Type Selector */}
+                <div className="bg-white dark:bg-zinc-900 rounded-lg border border-zinc-200 dark:border-zinc-800 p-4">
+                  <div className="flex gap-2">
+                    <button
                   onClick={() => setBetType('single')}
                   className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
                     betType === 'single'
@@ -223,30 +307,72 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Info Section */}
-        <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
-          <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">
-            How It Works
-          </h3>
-          <div className="grid md:grid-cols-2 gap-4 text-sm text-blue-800 dark:text-blue-200">
-            <div>
-              <h4 className="font-medium mb-1">Expected Value (EV)</h4>
-              <p>Calculates if a bet has positive expected returns. Only positive EV bets are recommended.</p>
+            {/* Bankroll Info Section */}
+            <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-3">
+                How It Works
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4 text-sm text-blue-800 dark:text-blue-200">
+                <div>
+                  <h4 className="font-medium mb-1">Expected Value (EV)</h4>
+                  <p>Calculates if a bet has positive expected returns. Only positive EV bets are recommended.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Kelly Criterion</h4>
+                  <p>Determines optimal bet sizing based on edge and bankroll to maximize long-term growth.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Bankroll Protection</h4>
+                  <p>Enforces daily exposure caps and per-bet limits based on payout multiples to prevent ruin.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Parlay Penalties</h4>
+                  <p>Reduces stake sizes for high-payout parlays and blocks highly correlated legs (correlation &gt; 0.85).</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <h4 className="font-medium mb-1">Kelly Criterion</h4>
-              <p>Determines optimal bet sizing based on edge and bankroll to maximize long-term growth.</p>
+          </>
+        ) : (
+          <>
+            {/* NFL Analysis Mode */}
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Left Column - Player Input */}
+              <div>
+                <PlayerInput input={playerInput} setInput={setPlayerInput} />
+              </div>
+
+              {/* Right Column - Projection Results */}
+              <div>
+                <ProjectionResults projection={playerProjection} loading={nflLoading} />
+              </div>
             </div>
-            <div>
-              <h4 className="font-medium mb-1">Bankroll Protection</h4>
-              <p>Enforces daily exposure caps and per-bet limits based on payout multiples to prevent ruin.</p>
+
+            {/* NFL Info Section */}
+            <div className="bg-purple-50 dark:bg-purple-950 border border-purple-200 dark:border-purple-800 rounded-lg p-6">
+              <h3 className="text-lg font-semibold text-purple-900 dark:text-purple-100 mb-3">
+                About NFL Player Analysis
+              </h3>
+              <div className="grid md:grid-cols-2 gap-4 text-sm text-purple-800 dark:text-purple-200">
+                <div>
+                  <h4 className="font-medium mb-1">Outcome Distributions</h4>
+                  <p>Shows realistic performance ranges (floor, median, ceiling, boom) instead of single-point predictions.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Volatility Assessment</h4>
+                  <p>Evaluates boom/bust probabilities based on usage patterns and position characteristics.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Context Adjustments</h4>
+                  <p>Applies game script, matchup, and usage factors to refine baseline projections.</p>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-1">Analytical, Not Predictive</h4>
+                  <p>This tool provides analysis of likely outcomes, not guaranteed predictions. For informational purposes only.</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <h4 className="font-medium mb-1">Parlay Penalties</h4>
-              <p>Reduces stake sizes for high-payout parlays and blocks highly correlated legs (correlation &gt; 0.85).</p>
-            </div>
-          </div>
-        </div>
+          </>
+        )}
       </div>
     </div>
   );

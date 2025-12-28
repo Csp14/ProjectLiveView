@@ -1,8 +1,11 @@
-# Bankroll & Parlay Optimizer
+# Sports Analytics Suite
 
-A professional risk management tool for sports betting that combines Expected Value (EV) calculations, Kelly Criterion bet sizing, and comprehensive bankroll protection rules.
+A comprehensive sports analytics platform featuring two professional tools:
 
-## Features
+1. **Bankroll & Parlay Optimizer** - Risk management for sports betting with EV calculations, Kelly Criterion bet sizing, and bankroll protection
+2. **NFL Player Performance Analysis** - Analytical projections for NFL players using outcome distributions and probability ranges
+
+## Bankroll Optimizer Features
 
 ### Core Functionality
 
@@ -29,6 +32,26 @@ For each bet, the app provides:
 - **Risk Level**: LOW / MODERATE / HIGH
 - **Plain English Explanation**: EV percentage, win probability, risk assessment
 
+## NFL Player Analysis Features
+
+### Outcome Distribution Analysis
+- **Floor/Median/Ceiling/Boom**: Shows realistic performance ranges instead of single predictions
+- **Bust & Boom Probabilities**: Likelihood of underperforming or exceeding expectations
+- **Volatility Assessment**: LOW/MEDIUM/HIGH consistency ratings
+
+### Position-Specific Projections
+- **QB**: Passing yards/TDs, rushing contributions
+- **RB**: Carries, rushing yards/TDs, receptions, receiving yards/TDs
+- **WR/TE**: Targets, receptions, receiving yards/TDs
+
+### Context Adjustments
+- Game script impact (favored vs underdog)
+- Defensive matchup ratings
+- Usage concentration effects
+- Confidence-weighted projections
+
+📖 **See [NFL_MODULE.md](./NFL_MODULE.md) for complete documentation**
+
 ## Tech Stack
 
 - **Framework**: Next.js 16 with TypeScript
@@ -40,29 +63,38 @@ For each bet, the app provides:
 
 ```
 app/
-├── page.tsx                      # Main calculator UI
+├── page.tsx                      # Main UI with mode switcher
 ├── layout.tsx                    # Root layout with metadata
 ├── api/
 │   └── calculate/
-│       └── route.ts             # POST endpoint for calculations
+│       └── route.ts             # POST endpoint for bankroll calculations
 ├── components/
 │   ├── BankrollInput.tsx        # Bankroll settings form
 │   ├── BetInput.tsx             # Single bet form
 │   ├── ParlayBuilder.tsx        # Multi-leg parlay builder
 │   ├── RecommendationCard.tsx   # Display recommendations
-│   └── RiskDashboard.tsx        # Bankroll status and exposure tracking
+│   ├── RiskDashboard.tsx        # Bankroll status and exposure tracking
+│   └── nfl/
+│       ├── PlayerInput.tsx      # NFL player input form
+│       └── ProjectionResults.tsx # NFL projection display
 └── lib/
-    ├── types.ts                 # TypeScript interfaces
+    ├── types.ts                 # Bankroll TypeScript interfaces
     ├── utils.ts                 # Helper functions
-    ├── core/
-    │   ├── ev_calculator.ts     # EV calculation
-    │   ├── kelly_criterion.ts   # Kelly Criterion implementation
-    │   ├── parlay_engine.ts     # Parlay combination and penalties
-    │   └── payout_optimizer.ts  # Payout multiple optimization
-    └── rules/
-        ├── bankroll_caps.ts     # Bankroll protection rules
-        ├── correlation_filter.ts # Correlation detection
-        └── decision_engine.ts   # Main recommendation logic
+    ├── core/                    # Bankroll calculation logic
+    │   ├── ev_calculator.ts
+    │   ├── kelly_criterion.ts
+    │   ├── parlay_engine.ts
+    │   └── payout_optimizer.ts
+    ├── rules/                   # Bankroll risk management
+    │   ├── bankroll_caps.ts
+    │   ├── correlation_filter.ts
+    │   └── decision_engine.ts
+    └── nfl/                     # NFL analysis module
+        ├── types.ts             # NFL TypeScript interfaces
+        ├── baseline_projections.ts
+        ├── outcome_distribution.ts
+        ├── context_adjustments.ts
+        └── player_analyzer.ts
 ```
 
 ## Getting Started

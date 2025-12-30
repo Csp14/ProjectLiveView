@@ -1,9 +1,10 @@
 # Sports Analytics Suite
 
-A comprehensive sports analytics platform featuring two professional tools:
+A comprehensive sports analytics platform featuring three professional tools:
 
 1. **Bankroll & Parlay Optimizer** - Risk management for sports betting with EV calculations, Kelly Criterion bet sizing, and bankroll protection
 2. **NFL Player Performance Analysis** - Analytical projections for NFL players using outcome distributions and probability ranges
+3. **Instagram Caption & Hashtag Generator** - AI-powered Instagram content creation with Google Vision API image analysis
 
 ## Bankroll Optimizer Features
 
@@ -31,6 +32,41 @@ For each bet, the app provides:
 - **Stake Size Options**: Conservative (0.5x), Standard (1.0x), Aggressive (1.5x)
 - **Risk Level**: LOW / MODERATE / HIGH
 - **Plain English Explanation**: EV percentage, win probability, risk assessment
+
+## Instagram Caption Generator Features
+
+### Core Functionality
+
+- **Image Analysis**: Uses Google Vision API to detect objects, scenes, colors, and mood
+- **Caption Generation**: Creates 3 different caption styles (short, engaging, emoji-friendly)
+- **Hashtag Optimization**: Generates 20-30 relevant hashtags categorized by popularity
+- **User Customization**: Allows selection of category, tone, and target audience
+- **One-Click Copy**: Easy copying of captions and hashtags with visual feedback
+
+### Image Upload
+
+- **Supported Formats**: JPG, PNG
+- **Max Size**: 5MB
+- **Upload Methods**: Drag & drop or file picker
+- **Validation**: File type and size validation with user feedback
+
+### Caption Styles
+
+1. **Short & Catchy**: 1-2 sentences, punchy and engaging
+2. **Engaging & Descriptive**: 3-4 sentences with storytelling and questions
+3. **Emoji-Friendly**: Creative use of 2-3 relevant emojis
+
+### Hashtag Categories
+
+- **High Volume**: 1M+ posts (broad reach)
+- **Medium Competition**: 100K-1M posts (balanced reach)
+- **Niche**: 10K-100K posts (targeted audience)
+
+### User Preferences
+
+- **Categories**: Travel, Food, Fashion, Business, Fitness, Pets, Lifestyle, Beauty, Other
+- **Tones**: Fun, Professional, Aesthetic, Motivational, Casual
+- **Target Audience**: Custom text input for specific audiences
 
 ## NFL Player Analysis Features
 
@@ -65,36 +101,51 @@ For each bet, the app provides:
 app/
 ├── page.tsx                      # Main UI with mode switcher
 ├── layout.tsx                    # Root layout with metadata
+├── instagram-caption-generator/  # Instagram caption generator page
+│   └── page.tsx                 # Instagram generator UI
 ├── api/
-│   └── calculate/
-│       └── route.ts             # POST endpoint for bankroll calculations
+│   ├── calculate/               # Bankroll calculations
+│   │   └── route.ts             # POST endpoint for bankroll calculations
+│   └── vision/                  # Instagram image analysis
+│       └── analyze/             # POST endpoint for vision analysis
+│           └── route.ts
 ├── components/
 │   ├── BankrollInput.tsx        # Bankroll settings form
 │   ├── BetInput.tsx             # Single bet form
 │   ├── ParlayBuilder.tsx        # Multi-leg parlay builder
 │   ├── RecommendationCard.tsx   # Display recommendations
 │   ├── RiskDashboard.tsx        # Bankroll status and exposure tracking
+│   ├── InstagramGenerator/      # Instagram generator components
+│   │   ├── PhotoUpload.tsx      # Drag & drop image upload
+│   │   ├── UserPreferences.tsx  # Category, tone, audience selection
+│   │   ├── CaptionOutput.tsx    # Display generated captions
+│   │   ├── HashtagOutput.tsx    # Display generated hashtags
+│   │   └── LoadingState.tsx     # Loading indicators
 │   └── nfl/
 │       ├── PlayerInput.tsx      # NFL player input form
 │       └── ProjectionResults.tsx # NFL projection display
 └── lib/
-    ├── types.ts                 # Bankroll TypeScript interfaces
-    ├── utils.ts                 # Helper functions
-    ├── core/                    # Bankroll calculation logic
-    │   ├── ev_calculator.ts
-    │   ├── kelly_criterion.ts
-    │   ├── parlay_engine.ts
-    │   └── payout_optimizer.ts
-    ├── rules/                   # Bankroll risk management
-    │   ├── bankroll_caps.ts
-    │   ├── correlation_filter.ts
-    │   └── decision_engine.ts
-    └── nfl/                     # NFL analysis module
-        ├── types.ts             # NFL TypeScript interfaces
-        ├── baseline_projections.ts
-        ├── outcome_distribution.ts
-        ├── context_adjustments.ts
-        └── player_analyzer.ts
+  ├── types.ts                 # Bankroll TypeScript interfaces
+  ├── utils.ts                 # Helper functions
+  ├── instagram-types.ts       # Instagram generator types
+  ├── instagram-utils.ts       # Caption/hashtag generation logic
+  ├── vision-service.ts        # Google Vision API integration
+  ├── prompts.ts               # AI prompt templates
+  ├── core/                    # Bankroll calculation logic
+  │   ├── ev_calculator.ts
+  │   ├── kelly_criterion.ts
+  │   ├── parlay_engine.ts
+  │   └── payout_optimizer.ts
+  ├── rules/                   # Bankroll risk management
+  │   ├── bankroll_caps.ts
+  │   ├── correlation_filter.ts
+  │   └── decision_engine.ts
+  └── nfl/                     # NFL analysis module
+      ├── types.ts             # NFL TypeScript interfaces
+      ├── baseline_projections.ts
+      ├── outcome_distribution.ts
+      ├── context_adjustments.ts
+      └── player_analyzer.ts
 ```
 
 ## Getting Started
@@ -156,7 +207,9 @@ Open [http://localhost:3000](http://localhost:3000) to use the calculator.
 
 ### API Usage
 
-The calculator also provides a REST API endpoint:
+The application provides REST API endpoints:
+
+#### Bankroll Calculator
 
 ```bash
 POST /api/calculate
@@ -173,6 +226,20 @@ Content-Type: application/json
     "confidence": 0.5
   },
   "currentDailyExposure": 0
+}
+```
+
+#### Instagram Caption Generator
+
+```bash
+POST /api/vision/analyze
+Content-Type: application/json
+
+{
+  "image": "base64-encoded-image",
+  "category": "travel",
+  "tone": "fun",
+  "targetAudience": "travel enthusiasts"
 }
 ```
 
@@ -195,6 +262,22 @@ Response:
   "explanation": "Excellent opportunity! This single has 2.96% expected value with a 52.00% win probability at 1.98x payout. This is a relatively low-variance bet with steady expected growth."
 }
 ```
+
+## Environment Variables
+
+Create a `.env.local` file for API keys:
+
+```env
+# Google Vision API (required for Instagram generator)
+GOOGLE_VISION_API_KEY="your-google-vision-api-key"
+
+# Anthropic API (for future AI enhancements)
+ANTHROPIC_API_KEY="your-anthropic-api-key"
+```
+
+Get API keys from:
+- Google Vision API: [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+- Anthropic API: [Anthropic Console](https://console.anthropic.com/settings/keys)
 
 ## Calculations Explained
 
